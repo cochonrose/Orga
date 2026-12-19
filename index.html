@@ -138,7 +138,7 @@ main{max-width:1800px;margin:0 auto;padding:20px}
 table{width:100%;border-collapse:collapse;background:var(--surface)}
 td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:13px;color:var(--muted);font-weight:600}
-main h2{margin:26px 0 10px}.addf{margin-top:10px}.addf .in{width:260px}main h2:first-child{margin-top:0}
+main h2{margin:26px 0 10px}.colors{display:grid;grid-template-columns:repeat(6,28px);gap:5px}.colors button{width:28px;height:28px;border-radius:6px;border:2px solid var(--surface);padding:0}.colors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.addf{margin-top:10px}.addf .in{width:260px}main h2:first-child{margin-top:0}
 .vac{border-color:var(--crit)}
 </style>
 
@@ -148,7 +148,7 @@ main h2{margin:26px 0 10px}.addf{margin-top:10px}.addf .in{width:260px}main h2:f
 .tools input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
 input[type=range]{width:140px;accent-color:var(--accent)}
 .alk{color:var(--crit);font-weight:600}
-.ocw{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:16px;overflow:auto}
+.ocw{border:1px solid var(--line);border-radius:8px;background:var(--sunk);margin-bottom:16px;overflow:auto}
 .ocw:fullscreen,.pres:fullscreen{background:var(--page);padding:20px;overflow:auto}
 .oc{--lc:var(--axis);display:flex;flex-direction:column;align-items:center;padding:20px;min-width:max-content}
 .root{position:relative;margin-bottom:24px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 24px;text-align:center;display:grid}
@@ -163,7 +163,7 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .head2::before{content:'';position:absolute;left:50%;top:-24px;height:24px;border-left:2px solid var(--lc)}
 .pn{font-size:16px;font-weight:650;margin:0 0 6px 4px}
 .kids{margin-left:18px;padding-left:20px}
-.nd{position:relative;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 1px 2px #0001}
+.nd{position:relative;margin-top:12px;background:color-mix(in srgb,var(--c) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:8px;padding:6px;box-shadow:0 1px 2px #0001}
 .nd::before{content:'';position:absolute;left:-21px;top:22px;width:20px;border-top:2px solid var(--lc)}
 .nd::after{content:'';position:absolute;left:-21px;top:-13px;height:calc(100% + 13px);border-left:2px solid var(--lc)}
 .nd:last-child::after{height:36px}
@@ -171,12 +171,12 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .oc .zone+.zone,.oz+.oz{margin-top:4px}
 .rl{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 2px 4px}
 .head2 .rl{color:#ffffffd9}
-.tt{font-size:14px;font-weight:650;margin:2px 0 4px 4px}
+.tt{font-size:14px;font-weight:650;margin:2px 0 4px 4px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .oc .pc{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:4px 6px;border-radius:6px;border:0;background:transparent;text-align:left;font-size:14px;color:inherit;cursor:grab}
 .oc span.pc{cursor:default}
-.oc button.pc:hover{background:var(--sunk)}
+.oc button.pc:hover{background:color-mix(in srgb,var(--c) 12%,var(--surface))}
 .head2 .pc{background:#ffffff26}.head2 button.pc:hover{background:#ffffff40}
-.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .head2 .av{background:#fff;color:#1a2430;border:0}
 .pc .nm{flex:1;line-height:1.25}.pc .nm .bd{display:inline-block;margin-top:3px}
 .bd{font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;color:#fff;white-space:nowrap}
@@ -217,13 +217,16 @@ const TABS=[['chart','Organigramme'],['org','Édition'],['viv','Viviers'],['cmp'
 const BD={promo:'Nouveau rôle',move:'Mutation',dep:'Départ',arr:'Arrivée',out:'Retiré'};
 const ini=n=>String(n).split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const RD=[['now','Prêt maintenant'],['6m','Prêt sous 6 mois'],['train','À former']];
+const COLORS=[['#1f5fb4','Bleu'],['#0e6f8a','Pétrole'],['#0b6e5f','Émeraude'],['#1d7a3a','Vert'],['#8a5a00','Ocre'],['#b4471c','Orange'],['#b3261e','Rouge'],['#a3195b','Framboise'],['#8e2fa0','Prune'],['#6a3fc8','Violet'],['#3d4fa8','Indigo'],['#4b5563','Ardoise']];
+// Ramène une couleur quelconque à la plus proche de la palette (texte blanc lisible)
+function snapColor(c){const rgb=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)||0),a=rgb(c);let best=COLORS[0][0],bd=1e9;for(const [h] of COLORS){const b=rgb(h),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=h}}return best}
 const FMT='organisation',FVER=1,DRAFT='orgsim.v3';
 
 function sample(){
   const names=[['Marc Lefèvre'],['Julie Moreau'],['Thomas Petit'],['Sophie Bernard'],['Karim Haddad'],['Nicolas Roux'],['Léa Fontaine'],['Hugo Girard'],['Camille Dupont'],['Antoine Mercier','st','2027-03-31'],['Inès Lambert','st','2027-09-30'],['Paul Garnier'],['Chloé Faure'],['Maxime Blanc'],['Sarah Chevalier'],['Lucas Perrin','st','2027-12-31']];
   const people=names.map(([name,kind,end],i)=>({id:'p'+(i+1),name,kind:kind||'int',end:end||'',skills:'',notes:''}));
   people[0].skills='C++, DDS, relation client';people[1].skills='C++, architecture';people[4].skills='DDS, intégration';
-  const projects=[['Atlas','#257de0'],['Boréal','#d35f1f'],['Cygne','#00876c'],['Delta','#6a4ce2']].map(([name,color],i)=>({id:'j'+(i+1),name,color}));
+  const projects=[['Atlas','#1f5fb4'],['Boréal','#b4471c'],['Cygne','#0b6e5f'],['Delta','#6a3fc8']].map(([name,color],i)=>({id:'j'+(i+1),name,color}));
   const roles=[{id:'r1',name:'Chef de projet',scope:'p'},{id:'r2',name:'Architecte',scope:'p'},{id:'r3',name:'Référent qualité',scope:'p'},{id:'r4',name:'Team leader',scope:'t'}];
   const base={id:'s1',name:'Organisation actuelle',created:today(),departures:{},
     org:{
@@ -271,6 +274,7 @@ function normalize(d){
 let S=null,view='chart',hist=[],hl=true,zO=90,zC=50;
 function norm(){
   S.roles=S.roles||[];S.service=S.service||'Mon organisation';
+  for(const pr of S.projects)if(!COLORS.some(c=>c[0]===pr.color))pr.color=snapColor(pr.color);
   for(const s of S.scenarios){s.org=s.org||{};s.pools=s.pools||{};s.departures=s.departures||{};s.created=s.created||today();for(const k in s.org)orgOf(s,k)}
   if(!S.scenarios.some(x=>x.id===S.cur))S.cur=S.scenarios[0].id;
 }
@@ -440,7 +444,7 @@ function chart(s,base,ro,z){
     const kids=[...sk.slice(1).map(r=>`<div class="nd">${zn({proj:pr.id,kind:'slot',role:r},R(r)?.name||'Rôle',[o.slots[r]],TBD)}</div>`),
       ...o.teams.map(t=>`<div class="nd"><div class="tt">${esc(t.name)}</div>${zn({proj:pr.id,kind:'tlead',team:t.id},R(t.role)?.name||'Responsable',[t.lead],TBD)}${zn({proj:pr.id,kind:'tmember',team:t.id},'',t.members,ro?'':'<span class="emp">Glissez des membres ici</span>')}</div>`)];
     if(o.members.length||!ro)kids.push(`<div class="nd">${zn({proj:pr.id,kind:'member'},'Équipe projet',o.members,'<span class="emp">Glissez des personnes ici</span>')}</div>`);
-    return `<div class="col"><div class="head2" style="--c:${esc(pr.color)}"><div class="pn">${esc(pr.name)}</div>${hk?zn({proj:pr.id,kind:'slot',role:hk},R(hk)?.name||'Rôle',[o.slots[hk]],TBD):''}</div>${kids.length?`<div class="kids">${kids.join('')}</div>`:''}</div>`;
+    return `<div class="col" style="--c:${esc(pr.color)}"><div class="head2"><div class="pn">${esc(pr.name)}</div>${hk?zn({proj:pr.id,kind:'slot',role:hk},R(hk)?.name||'Rôle',[o.slots[hk]],TBD):''}</div>${kids.length?`<div class="kids">${kids.join('')}</div>`:''}</div>`;
   }).join('');
   return `<div class="oc" style="zoom:${z/100}"><div class="root"><strong>${esc(S.service)}</strong><span>${esc(s.name)}</span></div><div class="cols">${cols}</div></div>`;
 }
@@ -488,7 +492,7 @@ ${S.roles.map(r=>`<tr data-ro="${esc(r.id)}"><td><input class="field" data-k="na
 ${S.people.map(p=>`<tr data-pp="${esc(p.id)}"><td><input class="field" data-k="name" value="${esc(p.name)}" aria-label="Nom"></td><td><select class="field" data-k="kind" aria-label="Statut"><option value="int"${p.kind!=='st'?' selected':''}>Interne</option><option value="st"${p.kind==='st'?' selected':''}>Sous-traitant</option></select></td><td><input class="field" type="date" data-k="end" value="${esc(p.end)}" aria-label="Fin de contrat"></td><td><input class="field" data-k="skills" value="${esc(p.skills)}" aria-label="Compétences"></td><td><button type="button" class="x" data-delp aria-label="Supprimer ${esc(p.name)}">×</button></td></tr>`).join('')}
 </tbody></table></div><form class="row addf" data-add="P"><input class="in" placeholder="Nom de la personne" aria-label="Nom de la personne" autocomplete="off"><button class="btn main">Ajouter la personne</button></form>
 <h2>Projets</h2><div class="scroll"><table class="stack"><thead><tr><th>Projet</th><th>Couleur</th><th></th></tr></thead><tbody>
-${S.projects.map(p=>`<tr data-pj="${esc(p.id)}"><td><input class="field" data-k="name" value="${esc(p.name)}" aria-label="Nom du projet"></td><td><input class="field" type="color" data-k="color" value="${esc(p.color)}" aria-label="Couleur" style="width:64px;padding:2px"></td><td><button type="button" class="x" data-delj aria-label="Supprimer ${esc(p.name)}">×</button></td></tr>`).join('')}
+${S.projects.map(p=>`<tr data-pj="${esc(p.id)}"><td><input class="field" data-k="name" value="${esc(p.name)}" aria-label="Nom du projet"></td><td><div class="colors" role="group" aria-label="Couleur de ${esc(p.name)}">${COLORS.map(([c,n])=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${c===p.color}"></button>`).join('')}</div></td><td><button type="button" class="x" data-delj aria-label="Supprimer ${esc(p.name)}">×</button></td></tr>`).join('')}
 </tbody></table></div><form class="row addf" data-add="J"><input class="in" placeholder="Nom du projet" aria-label="Nom du projet" autocomplete="off"><button class="btn main">Ajouter le projet</button></form>
 <h2>Exemple</h2><p class="hint">Remplace l'organisation affichée par une organisation fictive, pour découvrir l'outil.</p><button type="button" class="btn" id="ex">Charger l'exemple</button>`;
 }
@@ -679,6 +683,7 @@ main.addEventListener('click',e=>{
   if(t.hasAttribute('data-delp')){const id=t.closest('tr').dataset.pp,n=P(id)?.name;commit(()=>{S.people=S.people.filter(p=>p.id!==id);for(const s of S.scenarios){unplace(s,id);for(const k in s.pools)s.pools[k]=s.pools[k].filter(x=>x.pid!==id);delete s.pools['v|'+id];delete s.departures[id]}});return toast(`${n} supprimé`,'Annuler',doUndo)}
   if(t.hasAttribute('data-delj')){const id=t.closest('tr').dataset.pj,n=J(id)?.name;commit(()=>{S.projects=S.projects.filter(p=>p.id!==id);for(const s of S.scenarios){delete s.org[id];for(const k in s.pools)if(k.split('|')[1]===id)delete s.pools[k]}});return toast(`${n} supprimé`,'Annuler',doUndo)}
   if(t.hasAttribute('data-delr')){const id=t.closest('tr').dataset.ro,n=R(id)?.name;commit(()=>{S.roles=S.roles.filter(r=>r.id!==id);for(const s of S.scenarios){for(const k in s.org){const o=orgOf(s,k);if(id in o.slots){if(o.slots[id])o.members.push(o.slots[id]);delete o.slots[id]}for(const tm of o.teams)if(tm.role===id)tm.role=''}for(const k in s.pools){const q=k.split('|');if(q[0]==='r'&&q[2]===id)delete s.pools[k]}}});return toast(`${n} supprimé`,'Annuler',doUndo)}
+  if(d.color){const id=t.closest('tr').dataset.pj;return commit(()=>{const pr=J(id);if(pr)pr.color=d.color})}
   if(t.id==='ex')return loadSample();
 });
 
@@ -695,14 +700,13 @@ main.addEventListener('change',e=>{
   if(tr.dataset.pj)return commit(()=>upd(S.projects,tr.dataset.pj));
   if(tr.dataset.ro)return commit(()=>upd(S.roles,tr.dataset.ro));
 });
-const PAL=['#257de0','#d35f1f','#00876c','#6a4ce2','#c2185b','#8a6d00','#0e7490','#6b7480'];
 main.addEventListener('submit',e=>{
   const f=e.target.closest('form[data-add]');if(!f)return;e.preventDefault();
   const i=f.querySelector('input'),v=i.value.trim(),k=f.dataset.add;if(!v)return i.focus();
   commit(()=>{
     if(k==='R')S.roles.push({id:'r'+uid(),name:v,scope:'p'});
     if(k==='P')S.people.push({id:'p'+uid(),name:v,kind:'int',end:'',skills:'',notes:''});
-    if(k==='J')S.projects.push({id:'j'+uid(),name:v,color:PAL[S.projects.length%PAL.length]});
+    if(k==='J')S.projects.push({id:'j'+uid(),name:v,color:COLORS[S.projects.length%COLORS.length][0]});
   });
   main.querySelector(`form[data-add="${k}"] input`)?.focus();
 });
