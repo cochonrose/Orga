@@ -1,199 +1,231 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulateur d'organisation</title>
-<meta name="claude:search" content="Outil de simulation d'organisation pour un responsable de service logiciel : organigramme par projet avec rôles personnalisables et sous-équipes, glisser-déposer des personnes, viviers de successeurs par poste et postes libérés en cascade, vue de présentation avant/après avec organigrammes côte à côte, et alertes. Bandeau vert profond, cartes de projets claires, alertes en corail. Aussi appelé bac à sable d'organigramme, plan de succession ou simulateur de réorganisation.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Outil de simulation d'organisation pour un responsable de service logiciel, dans le même style sobre que l'outil de plan de charge : organigramme par projet avec rôles personnalisables et sous-équipes, scénarios avec bandeau dédié, viviers de successeurs et postes libérés en cascade, vue de présentation avant/après, enregistrement dans un fichier sur le disque. Aussi appelé bac à sable d'organigramme ou plan de succession.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1412);--ink:light-dark(#101418,#e6eee9);--mut:light-dark(#5a6560,#97a6a0);--line:light-dark(#dde4e1,#24322e);--card:light-dark(#f5f8f6,#131d1a);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#2d7a3e,#7fd18f);--amb:light-dark(#9a6a00,#f0c35a)}
+:root{
+  color-scheme:light dark;
+  --page:light-dark(#eef1f4,#12161b);--surface:light-dark(#ffffff,#1b2026);--sunk:light-dark(#f5f7f9,#222930);--ink:light-dark(#1a2430,#e8ecf0);--muted:light-dark(#56626f,#9eaab6);--line:light-dark(#dbe1e7,#323b45);--axis:light-dark(#b4bec8,#52606d);
+  --accent:light-dark(#0b5d7a,#74bfdb);--accent-ink:light-dark(#ffffff,#0d2029);--accent-wash:light-dark(#dcebf1,#203a46);--crit:light-dark(#b3261e,#ff8f87);--crit-wash:light-dark(#fbe3e1,#4a2423);--ok:light-dark(#006c10,#62c765);--warn:light-dark(#9a6a00,#f0c35a);--s6:light-dark(#6a4ce2,#9887ef);
+  --shadow:0 8px 28px rgba(20,35,50,.18);
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
-button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h2,h3,h4,p{margin:0}
+h2{font-size:20px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+h3{font-size:15px;font-weight:650}h4{font-size:14px;font-weight:650}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sp{flex:1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn,.lnk,.x{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;min-height:36px;white-space:nowrap}
+.btn:hover,.lnk:hover,.x:hover{border-color:var(--axis);background:var(--sunk)}
+.btn.main,.btn.sm{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.main:hover,.btn.sm:hover{filter:brightness(1.08)}
+.btn.bare{border-color:transparent;background:none;color:var(--accent);padding:6px 8px}
+.btn.bare:hover{background:var(--accent-wash)}
+.btn:disabled{opacity:.45;cursor:default}
+.in,select,.field{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 9px;min-height:36px;max-width:100%}
+.in:hover,select:hover,.field:hover{border-color:var(--axis)}
 .scroll{overflow-x:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{background:var(--surface);padding:10px 20px 0}
+.head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#planName{font-size:18px;font-weight:650;border-color:transparent;padding-left:6px;margin-left:-7px;width:300px;background:none}
+#planName:hover{border-color:var(--line)}
+#status{font-size:13px;color:var(--muted)}#status:empty{display:none}#status.warn{color:var(--crit)}
+.navrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+nav{display:flex;gap:4px;max-width:100%;overflow-x:auto}
+nav button{border:0;background:none;padding:9px 12px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+nav button:first-child{margin-left:-12px}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+nav b{background:var(--crit);color:var(--surface);border-radius:9px;padding:0 6px;font-size:12px;margin-left:6px}
+#planCtl{padding-bottom:6px}#planCtl select{max-width:260px}
+#banner{display:none;background:var(--crit-wash);padding:8px 20px;gap:10px;align-items:center;flex-wrap:wrap}
+#banner.on{display:flex}
+#scBar{display:none;background:color-mix(in srgb,var(--s6) 15%,var(--surface));border-top:3px solid var(--s6);padding:6px 20px;gap:4px 8px;align-items:center;flex-wrap:wrap}
+#scBar.on{display:flex}
+#scBar .btn.bare{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:8px;padding:8px 10px 8px 16px;display:none;gap:12px;align-items:center;z-index:70;max-width:92vw}
+#toast.on{display:flex}
+#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:6px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:20px;width:min(480px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,20,30,.4)}
+dialog form{display:flex;flex-direction:column;gap:14px}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+dialog label>*{font-size:15px;color:var(--ink)}
+dialog h3{padding-top:12px;border-top:1px solid var(--line)}
+dialog ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+dialog .end,dialog .row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.small{font-size:13px}.muted{color:var(--muted)}
+@media (max-width:820px){
+  header,#scBar,#banner{padding-left:14px;padding-right:14px}nav button{padding:9px 8px}nav button:first-child{margin-left:-8px}
+  #planCtl{width:100%;flex-wrap:nowrap}#planCtl select{flex:1;min-width:0;max-width:none}
+  #planName{width:100%;margin-right:0}.head .sp{display:none}.head .btn{padding:6px 10px}
+  .in,select,.field,textarea{font-size:16px}main{padding:14px}
+}
+@media (prefers-reduced-motion:no-preference){.btn,nav button{transition:background .12s,border-color .12s}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header>
+  <div class="head">
+    <input id="planName" class="in" aria-label="Nom de l'organisation" spellcheck="false">
+    <span id="status" role="status"></span>
+    <span class="sp"></span>
+    <button class="btn" id="bUndo" title="Ctrl+Z" disabled>Annuler</button>
+    <button class="btn" id="bNew">Nouveau</button>
+    <button class="btn" id="bOpen">Ouvrir</button>
+    <button class="btn main" id="bSave" title="Ctrl+S">Enregistrer</button>
+  </div>
+  <div class="navrow"><nav role="tablist" id="tabs"></nav><div class="row" id="planCtl"><select id="scSel" aria-label="Organisation affichée"></select><button class="btn" id="scNew">Créer un scénario</button></div></div>
+</header>
+<div id="banner" role="alert"></div>
+<div id="scBar" role="status"></div>
 
 <style>
-.top{background:var(--g);color:#fff;padding:22px 16px 0}
-.in{max-width:1240px;margin:auto}
-.top h1{font-size:clamp(30px,5vw,46px)}
-.top p{color:var(--lime);margin:8px 0 16px;max-width:62ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px}
-.bar select,.bar input{min-height:44px;border-radius:8px;border:1px solid #2f6b60;background:#0a5a4e;color:#fff;padding:0 10px}
-.bar select{max-width:100%}.bar input{flex:1 1 200px}
-.btn,.bar button{min-height:44px;padding:0 14px;border-radius:8px;border:0;background:var(--lime);color:#00463c;font-weight:600}
-.bar .gh{background:transparent;color:#fff;border:1px solid #5d9a8f}
-.tabs{display:flex;gap:4px;overflow-x:auto}
-.tabs button{background:transparent;color:#cfe3dc;border:0;padding:12px 14px;border-radius:8px 8px 0 0;font-weight:600;flex:none;min-height:44px}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.tabs b{background:var(--coral);color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-left:6px}
-</style>
-<header class="top"><div class="in">
-<h1>Simulateur d'organisation</h1>
-<p>Votre organigramme en scénarios : déplacez les gens, attribuez les rôles, préparez la relève et présentez les changements.</p>
-<div class="bar"><label class="sr" for="scSel">Scénario affiché</label><select id="scSel"></select><input id="scName" aria-label="Nom du scénario"><button id="dup">Dupliquer</button><button id="mkref" class="gh">Prendre comme référence</button><button id="del" class="gh">Supprimer</button><button id="undo" class="gh">Annuler</button></div>
-<nav class="tabs" id="tabs" role="tablist"></nav>
-</div></header>
-
-<style>
-main{max-width:1240px;margin:auto;padding:20px 16px 56px}
-.hint{color:var(--mut);font-size:14px;margin:0 0 14px}.hint a{color:var(--coral);font-weight:600}
+main{max-width:1800px;margin:0 auto;padding:20px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}.hint a{color:var(--crit);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
-.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.proj>header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.proj h3{font-size:19px;flex:1}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
-.cnt{color:var(--mut);font-size:14px}
-.zone{border:2px dashed transparent;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;min-height:54px;align-content:flex-start;margin-bottom:6px;transition:border-color .15s}
-.lz{background:light-dark(#eaf4dc,#1a2a1f)}
-.zone small{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px}
-.zone em{color:var(--mut);font-size:14px;padding:6px}
-.zone.over{border-color:var(--coral)}
-.chip{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:42px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:grab;font-size:15px;text-align:left}
-.chip.lead{background:var(--g);color:#fff;border-color:var(--g);font-weight:600}
-.chip.out{border-color:var(--coral)}
-.tag{font-size:12px;padding:1px 6px;border-radius:6px;background:light-dark(#e6ebe8,#2a3733);color:var(--ink);font-weight:500}
-.dep{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--coral);color:#fff;font-weight:500}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.proj>header{display:flex;align-items:center;gap:8px;margin-bottom:10px;background:none;padding:0}
+.proj h3{font-size:17px;flex:1}
+.dot{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.cnt{color:var(--muted);font-size:13px}
+.zone{border:2px dashed transparent;border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-content:flex-start;margin-bottom:6px;transition:border-color .15s}
+.lz{background:var(--accent-wash)}
+.zone small{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.zone em{color:var(--muted);font-size:14px;padding:6px}
+.zone.over{border-color:var(--accent)}
+.chip{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:38px;padding:5px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--line);cursor:grab;font-size:14px;text-align:left}
+.chip.lead{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.chip.out{border-color:var(--crit)}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--muted);font-weight:600;border:1px solid var(--line)}
+.dep{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--crit);color:var(--surface);font-weight:600}
 .pool{background:transparent;border-style:dashed}
-.team{border:1px solid var(--line);border-radius:10px;padding:8px;margin:4px 0 10px;background:var(--bg)}
+.team{border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 10px;background:var(--sunk)}
 .th{display:flex;gap:4px;align-items:center;margin-bottom:6px}
-.tn{flex:1;min-height:40px;border:1px solid transparent;border-radius:6px;background:transparent;font-weight:600;padding:0 6px}
-.tn:hover,.tn:focus{border-color:var(--line)}
-.th select{min-height:40px;max-width:45%;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:14px}
-.mini{border:0;background:transparent;color:var(--mut);min-width:36px;min-height:36px;font-size:18px;border-radius:6px}
+.tn{flex:1;min-height:34px;border:1px solid transparent;border-radius:6px;background:transparent;font-weight:650;padding:0 6px}
+.tn:hover,.tn:focus{border-color:var(--line);background:var(--surface)}
+.th select{min-height:34px;max-width:45%;font-size:13px}
+.mini{border:0;background:transparent;color:var(--muted);min-width:32px;min-height:32px;font-size:18px;border-radius:6px}
+.mini:hover{background:var(--crit-wash);color:var(--crit)}
 .adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.adds select,.lnk{min-height:40px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;font-size:14px}
-.lnk{font-weight:600}
-</style>
-<main id="main"></main>
-<dialog id="dlg"></dialog>
-
-<style>
+.adds select{font-size:14px}
+.lnk{font-size:14px;color:var(--accent);font-weight:600}
 .pos{padding:12px 0;border-top:1px solid var(--line)}.pos:first-of-type{border-top:0}
-.pos h4{font-size:16px}
-.cp{margin:4px 0 6px;font-size:15px}
-.succ{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;margin:6px 0;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.cp{margin:4px 0 6px;font-size:14px}
+.succ{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;margin:6px 0;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
 .succ [data-k=plan],.succ .cur{grid-column:1/-1}
 .succ .x{justify-self:end}
-.cur{margin:0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cur .lnk{min-height:34px;color:var(--g);border-color:var(--g)}
+.cur{margin:0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cur .lnk{min-height:30px;padding:3px 10px}
 .done{color:var(--ok);font-weight:600}
-.field{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
-textarea.field{padding:10px;min-height:100px}
-.r-now{color:var(--ok);font-weight:600}.r-6m{color:var(--amb);font-weight:600}.r-train{color:var(--mut)}
-.x{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:20px}
-.sm{margin-top:10px;background:var(--g);color:#fff}
+.field{width:100%}textarea.field{min-height:90px}
+.r-now{color:var(--ok);font-weight:600}.r-6m{color:var(--warn);font-weight:600}.r-train{color:var(--muted)}
+.x{min-width:36px;padding:0 8px;font-size:18px;color:var(--muted)}
+.btn.sm{margin-top:10px}
 .al{display:grid;gap:8px}
-.al div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.al .hi{border-color:var(--coral);border-width:2px}
-.lv{font-size:13px;font-weight:600;color:var(--amb);flex:none;width:7.5em}.hi .lv{color:var(--coral)}
+.al div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:12px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.al .hi{border-color:var(--crit);background:var(--crit-wash)}
+.lv{font-size:13px;font-weight:650;color:var(--warn);flex:none;width:7.5em}.hi .lv{color:var(--crit)}
 .al span:last-child{flex:1 1 260px}
-table{width:100%;border-collapse:collapse}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
 td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:14px;color:var(--mut);font-weight:600}
-h2{font-size:24px;margin:28px 0 12px}h2:first-child{margin-top:0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ol{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.bars{display:grid;gap:6px;margin:0 0 20px}
-.bars div{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;font-size:15px}
-.track{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
-.track i{position:absolute;inset:0 auto 0 0;border-radius:6px}
-.up{color:var(--ok);font-weight:600}.dn{color:var(--coral);font-weight:600}
-.cmph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.cmph select{width:auto;max-width:100%}
-.vac{border-color:var(--coral)}
-dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
-dialog::backdrop{background:#0008}
-dialog form{padding:20px;display:grid;gap:12px}
-dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-dialog h3{font-size:17px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
-dialog ul{margin:0;padding-left:20px;font-size:14px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}</style>
+th{font-size:13px;color:var(--muted);font-weight:600}
+main h2{margin:26px 0 10px}main h2:first-child{margin-top:0}
+.vac{border-color:var(--crit)}
+</style>
+
 <style>
-.tools{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mut)}
-.tools label,.ptop label{display:flex;gap:8px;align-items:center;min-height:44px}
-.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--g)}
-input[type=range]{width:140px;accent-color:var(--g)}
-.alk{color:var(--coral);font-weight:600}
-.ocw{border:1px solid var(--line);border-radius:12px;background:light-dark(#fbfcfb,#0f1816);margin-bottom:16px;overflow:auto}
-.ocw:fullscreen,.pres:fullscreen{background:var(--bg);padding:20px;overflow:auto}
-.oc{--lc:light-dark(#9fb3ac,#3d544d);display:flex;flex-direction:column;align-items:center;padding:20px;min-width:max-content}
-.root{position:relative;margin-bottom:24px;background:var(--g);color:#fff;border-radius:10px;padding:10px 24px;text-align:center;display:grid}
-.root strong{font:700 18px "Inter Tight",sans-serif}.root span{color:var(--lime);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.tools label,.ptop label{display:flex;gap:8px;align-items:center;min-height:36px}
+.tools input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+input[type=range]{width:140px;accent-color:var(--accent)}
+.alk{color:var(--crit);font-weight:600}
+.ocw{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:16px;overflow:auto}
+.ocw:fullscreen,.pres:fullscreen{background:var(--page);padding:20px;overflow:auto}
+.oc{--lc:var(--axis);display:flex;flex-direction:column;align-items:center;padding:20px;min-width:max-content}
+.root{position:relative;margin-bottom:24px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 24px;text-align:center;display:grid}
+.root strong{font-size:17px;font-weight:650}.root span{font-size:12px;opacity:.85}
 .root::after{content:'';position:absolute;left:50%;top:100%;height:24px;border-left:2px solid var(--lc)}
 .cols{display:flex;align-items:flex-start}
 .col{position:relative;padding:24px 12px 0;width:268px;display:flex;flex-direction:column}
 .col::before,.col::after{content:'';position:absolute;top:0;width:50%;border-top:2px solid var(--lc)}
 .col::before{left:0}.col::after{right:0}
 .col:first-child::before,.col:last-child::after{display:none}
-.head{position:relative;background:var(--c);color:#fff;border-radius:10px;padding:10px;box-shadow:0 1px 3px #0002}
-.head::before{content:'';position:absolute;left:50%;top:-24px;height:24px;border-left:2px solid var(--lc)}
-.pn{font:700 17px "Inter Tight",sans-serif;margin:0 0 6px 4px}
+.head2{position:relative;background:var(--c);color:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 3px #0002}
+.head2::before{content:'';position:absolute;left:50%;top:-24px;height:24px;border-left:2px solid var(--lc)}
+.pn{font-size:16px;font-weight:650;margin:0 0 6px 4px}
 .kids{margin-left:18px;padding-left:20px}
-.nd{position:relative;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 1px 2px #0001}
+.nd{position:relative;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 1px 2px #0001}
 .nd::before{content:'';position:absolute;left:-21px;top:22px;width:20px;border-top:2px solid var(--lc)}
 .nd::after{content:'';position:absolute;left:-21px;top:-13px;height:calc(100% + 13px);border-left:2px solid var(--lc)}
 .nd:last-child::after{height:36px}
-.oc .zone,.oz{display:block;margin:0;min-height:0;padding:3px;border-radius:8px;background:transparent}
+.oc .zone,.oz{display:block;margin:0;min-height:0;padding:3px;border-radius:6px;background:transparent}
 .oc .zone+.zone,.oz+.oz{margin-top:4px}
-.rl{font-size:12px;color:var(--mut);font-weight:600;margin:0 0 2px 4px}
-.head .rl{color:#ffffffd0}
-.tt{font:700 15px "Inter Tight",sans-serif;margin:2px 0 4px 4px}
-.oc .pc{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 6px;border-radius:8px;border:0;background:transparent;text-align:left;font-size:14px;color:inherit;cursor:grab}
+.rl{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 2px 4px}
+.head2 .rl{color:#ffffffd9}
+.tt{font-size:14px;font-weight:650;margin:2px 0 4px 4px}
+.oc .pc{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:4px 6px;border-radius:6px;border:0;background:transparent;text-align:left;font-size:14px;color:inherit;cursor:grab}
 .oc span.pc{cursor:default}
-.oc button.pc:hover{background:light-dark(#0000000d,#ffffff14)}
-.head .pc{background:#ffffff24}
-.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:light-dark(#dfe9e5,#26352f);color:var(--ink)}
-.head .av{background:#fff;color:#00463c}
+.oc button.pc:hover{background:var(--sunk)}
+.head2 .pc{background:#ffffff26}.head2 button.pc:hover{background:#ffffff40}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.head2 .av{background:#fff;color:#1a2430;border:0}
 .pc .nm{flex:1;line-height:1.25}.pc .nm .bd{display:inline-block;margin-top:3px}
-.bd{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;color:#fff;white-space:nowrap}
-.b-promo{background:#2d7a3e}.b-move{background:#2f7dd1}.b-dep{background:#e0533d}.b-arr{background:#9a6a00}.b-out{background:#6b7280}
-.tbd{display:block;padding:8px;border:1px dashed var(--coral);border-radius:8px;color:var(--coral);font-size:13px;font-weight:600}
-.head .tbd{border-color:#fff;color:#fff}
-.emp{display:block;padding:6px;color:var(--mut);font-size:12px;font-style:italic}
-.pres{display:grid;gap:18px}
-.ptop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--mut)}
+.bd{font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;color:#fff;white-space:nowrap}
+.b-promo{background:#1f7a35}.b-move{background:#257de0}.b-dep{background:#c4352b}.b-arr{background:#9a6a00}.b-out{background:#6b7480}
+.tbd{display:block;padding:7px 8px;border:1px dashed var(--crit);border-radius:6px;color:var(--crit);font-size:13px;font-weight:600}
+.head2 .tbd{border-color:#fff;color:#fff}
+.emp{display:block;padding:6px;color:var(--muted);font-size:12px;font-style:italic}
+.pres{display:grid;gap:16px}
+.ptop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--muted)}
 .ptop select{width:auto;max-width:100%}
-.ptitle{font-size:clamp(28px,4vw,42px)}
-.pres h3{font-size:20px}
+.ptitle{font-size:clamp(24px,3.5vw,34px)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.kpis div{background:var(--card);border-radius:12px;padding:14px}
-.kpis b{display:block;font:700 34px/1 "Inter Tight",sans-serif;margin-bottom:6px}
-.kpis span{font-size:14px;color:var(--mut)}
+.kpis div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.kpis b{display:block;font-size:30px;font-weight:650;line-height:1;margin-bottom:6px}
+.kpis span{font-size:13px;color:var(--muted)}
 .moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
-.mv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
-.ft{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:14px;color:var(--mut);margin-top:4px}
+.mv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.ft{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:14px;color:var(--muted);margin-top:4px}
 .ft strong{color:var(--ink)}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
-.duo h4{font-size:16px;margin:0 0 8px}
+.duo h4{margin:0 0 8px}
 </style>
-
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
 <script>
 {
-const KEY='orgsim.v2',OLD='orgsim.v1';
+"use strict";
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const fmt=s=>pd(s).toLocaleDateString('fr-FR',{month:'short',year:'numeric'});
 const fmtF=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const frDate=s=>pd(s).toLocaleDateString('fr-FR');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const TABS=[['chart','Organigramme'],['org','Édition'],['viv','Viviers'],['cmp','Présentation'],['alerts','Alertes'],['data','Équipe, projets, rôles']];
 const BD={promo:'Nouveau rôle',move:'Mutation',dep:'Départ',arr:'Arrivée',out:'Retiré'};
 const ini=n=>String(n).split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const RD=[['now','Prêt maintenant'],['6m','Prêt sous 6 mois'],['train','À former']];
+const FMT='organisation',FVER=1,DRAFT='orgsim.v3';
 
 function sample(){
   const names=[['Marc Lefèvre'],['Julie Moreau'],['Thomas Petit'],['Sophie Bernard'],['Karim Haddad'],['Nicolas Roux'],['Léa Fontaine'],['Hugo Girard'],['Camille Dupont'],['Antoine Mercier','st','2027-03-31'],['Inès Lambert','st','2027-09-30'],['Paul Garnier'],['Chloé Faure'],['Maxime Blanc'],['Sarah Chevalier'],['Lucas Perrin','st','2027-12-31']];
   const people=names.map(([name,kind,end],i)=>({id:'p'+(i+1),name,kind:kind||'int',end:end||'',skills:'',notes:''}));
   people[0].skills='C++, DDS, relation client';people[1].skills='C++, architecture';people[4].skills='DDS, intégration';
-  const projects=[['Atlas','#00463c'],['Boréal','#2f7dd1'],['Cygne','#c2410c'],['Delta','#7c3aed']].map(([name,color],i)=>({id:'j'+(i+1),name,color}));
+  const projects=[['Atlas','#257de0'],['Boréal','#d35f1f'],['Cygne','#00876c'],['Delta','#6a4ce2']].map(([name,color],i)=>({id:'j'+(i+1),name,color}));
   const roles=[{id:'r1',name:'Chef de projet',scope:'p'},{id:'r2',name:'Architecte',scope:'p'},{id:'r3',name:'Référent qualité',scope:'p'},{id:'r4',name:'Team leader',scope:'t'}];
-  const base={id:'s1',name:'Organisation actuelle',departures:{},
+  const base={id:'s1',name:'Organisation actuelle',created:today(),departures:{},
     org:{
       j1:{slots:{r1:'p1',r2:'p2'},teams:[{id:'t1',name:'IHM',role:'r4',lead:'p8',members:['p3']}],members:[]},
       j2:{slots:{r1:'p4',r3:'p9'},teams:[{id:'t2',name:'Middleware DDS',role:'r4',lead:'p5',members:['p10','p16']}],members:[]},
@@ -207,9 +239,13 @@ function sample(){
   const alt=JSON.parse(JSON.stringify(base));
   alt.id='s2';alt.name='Départ de Marc à l\'été 2027';alt.departures={p1:'2027-07-31'};
   alt.org.j1={slots:{r1:'p2',r2:'p3'},teams:[{id:'t1',name:'IHM',role:'r4',lead:'p8',members:[]}],members:[]};
-  return {service:'Service logiciel',people,projects,roles,scenarios:[base,alt],cur:'s1',cmpA:'s1',cmpB:'s2',ref:'s1'};
+  return {service:'Service logiciel (exemple)',people,projects,roles,scenarios:[base,alt],cur:'s1',cmpA:'s1',cmpB:'s2'};
 }
-
+function freshDoc(){
+  return {service:'Nouvelle organisation',people:[],projects:[],roles:[{id:'r'+uid(),name:'Chef de projet',scope:'p'},{id:'r'+uid(),name:'Team leader',scope:'t'}],
+    scenarios:[{id:'s'+uid(),name:'Organisation actuelle',created:today(),org:{},pools:{},departures:{}}],cur:null};
+}
+// Anciennes versions sans rôles libres
 function migrate(o){
   o.roles=[{id:'r1',name:'Chef de projet',scope:'p'},{id:'r4',name:'Team leader',scope:'t'}];
   for(const s of o.scenarios){
@@ -218,25 +254,30 @@ function migrate(o){
     for(const k in s.succ||{})pools['r|'+k+'|r1']=s.succ[k];
     s.org=org;s.pools=pools;delete s.succ;
   }
-  o.ref=o.scenarios[0].id;return o;
+  return o;
 }
 const valid=d=>d&&Array.isArray(d.people)&&Array.isArray(d.projects)&&Array.isArray(d.scenarios)&&d.scenarios.length;
+function normalize(d){
+  if(!valid(d)||(d.format&&d.format!==FMT))throw new Error('format');
+  if(d.version>FVER)throw new Error('version');
+  if(!Array.isArray(d.roles))d=migrate(d);
+  if(d.ref){const i=d.scenarios.findIndex(x=>x.id===d.ref);if(i>0)d.scenarios.unshift(...d.scenarios.splice(i,1))}
+  for(const k of ['format','version','savedAt','ref','cmp'])delete d[k];
+  d.service=d.service||'Mon organisation';
+  for(const s of d.scenarios){s.created=s.created||today();s.org=s.org||{};s.pools=s.pools||{};s.departures=s.departures||{}}
+  return d;
+}
 
 let S=null,view='chart',hist=[],hl=true,zO=90,zC=50;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!valid(S)){let o=null;try{o=JSON.parse(localStorage.getItem(OLD))}catch(e){}S=valid(o)?migrate(o):sample()}
-
 function norm(){
-  S.roles=S.roles||[];S.service=S.service||'Mon service';
-  for(const s of S.scenarios){s.org=s.org||{};s.pools=s.pools||{};s.departures=s.departures||{};for(const k in s.org)orgOf(s,k)}
+  S.roles=S.roles||[];S.service=S.service||'Mon organisation';
+  for(const s of S.scenarios){s.org=s.org||{};s.pools=s.pools||{};s.departures=s.departures||{};s.created=s.created||today();for(const k in s.org)orgOf(s,k)}
   if(!S.scenarios.some(x=>x.id===S.cur))S.cur=S.scenarios[0].id;
-  if(!S.scenarios.some(x=>x.id===S.ref))S.ref=S.scenarios[0].id;
 }
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function commit(fn){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fn();norm();save();render()}
-function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());norm();save();render()}
 const sc=()=>S.scenarios.find(x=>x.id===S.cur)||S.scenarios[0];
-const refS=()=>S.scenarios.find(x=>x.id===S.ref)||S.scenarios[0];
+const refS=()=>S.scenarios[0];
+const inScenario=()=>sc()!==refS();
+const scName=x=>x===refS()?`${x.name} (référence)`:x.name;
 const P=id=>S.people.find(p=>p.id===id);
 const J=id=>S.projects.find(p=>p.id===id);
 const R=id=>S.roles.find(r=>r.id===id);
@@ -344,7 +385,7 @@ ${zone({proj:pr.id,kind:'member'},'Équipe projet',o.members.map(x=>chip(s,x)).j
 <div class="adds">${free.length?`<select data-addslot="${esc(pr.id)}" aria-label="Ajouter un rôle à ${esc(pr.name)}"><option value="">+ Rôle…</option>${free.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select>`:''}<button type="button" class="lnk" data-addteam="${esc(pr.id)}">+ Sous-équipe</button></div></section>`;
   }).join('');
   const pool=S.people.filter(p=>!seen.has(p.id));
-  return `<p class="hint">${al.length?`<a href="#" data-go="alerts">${al.length} alerte${al.length>1?'s':''}</a> sur ce scénario · `:''}Glissez une personne sur un rôle, une sous-équipe ou l'équipe projet. Sur mobile, touchez-la pour la déplacer. Données d'exemple au premier lancement.</p>
+  return `<p class="hint">${al.length?`<a href="#" data-go="alerts">${al.length} alerte${al.length>1?'s':''}</a> sur ce scénario · `:''}Glissez une personne sur un rôle, une sous-équipe ou l'équipe projet. Sur mobile, touchez-la pour la déplacer.</p>
 <div class="grid">${cards}<section class="proj pool"><header><h3>Vivier, non affectés</h3><span class="cnt">${pool.length}</span></header>${zone(null,'',pool.map(p=>chip(s,p.id)).join('')||'<em>Personne</em>')}</section></div>`;
 }
 
@@ -365,8 +406,8 @@ const who=(s,h)=>h&&P(h)?`<strong>${esc(P(h).name)}</strong>${s.departures[h]?` 
 
 function vViv(s){
   const ref=refS(),vs=vacancies(s);
-  const vac=vs.length?`<section class="proj vac"><header><h3>Postes libérés dans ce scénario</h3><span class="cnt">${vs.length}</span></header><p class="hint">Calculés par rapport au scénario de référence « ${esc(ref.name)} » : départs prévus, et personnes qui ont quitté leur poste pour prendre un rôle ailleurs.</p>${vs.map(v=>{const f=filledBy(s,v);return block(s,'v|'+v.pid,`Ancien poste de ${P(v.pid).name}`,`${esc(label(v.ps,v.post))} · ${esc(v.why)}`,f?`<p class="cp done">Pourvu par ${esc(P(f.pid).name)}</p>`:'')}).join('')}</section>`:'';
-  return `<p class="hint">Un vivier par poste : rôles de projet, responsables de sous-équipe et postes libérés. « Simuler la nomination » place le candidat dans le scénario affiché ; son propre poste apparaît alors ici s'il faut le remplacer. Pensez à dupliquer le scénario avant.</p><div class="grid wide">${vac}`+S.projects.map(pr=>{
+  const vac=vs.length?`<section class="proj vac"><header><h3>Postes libérés dans ce scénario</h3><span class="cnt">${vs.length}</span></header><p class="hint">Calculés par rapport à l'organisation de référence « ${esc(ref.name)} » : départs prévus, et personnes qui ont quitté leur poste pour prendre un rôle ailleurs.</p>${vs.map(v=>{const f=filledBy(s,v);return block(s,'v|'+v.pid,`Ancien poste de ${P(v.pid).name}`,`${esc(label(v.ps,v.post))} · ${esc(v.why)}`,f?`<p class="cp done">Pourvu par ${esc(P(f.pid).name)}</p>`:'')}).join('')}</section>`:'';
+  return `<p class="hint">Un vivier par poste : rôles de projet, responsables de sous-équipe et postes libérés. « Simuler la nomination » place le candidat dans le scénario affiché ; son propre poste apparaît alors ici s'il faut le remplacer. Pensez à créer un scénario avant.</p><div class="grid wide">${vac}`+S.projects.map(pr=>{
     const o=orgOf(s,pr.id);
     const pos=[...Object.keys(o.slots).map(r=>block(s,`r|${pr.id}|${r}`,R(r)?.name||'Rôle',who(s,o.slots[r]))),...o.teams.map(t=>block(s,`t|${pr.id}|${t.id}`,`${R(t.role)?.name||'Responsable'} · ${t.name}`,who(s,t.lead)))].join('');
     return `<section class="proj" style="--c:${esc(pr.color)}"><header><span class="dot"></span><h3>${esc(pr.name)}</h3></header>${pos||'<p class="hint">Aucun rôle sur ce projet.</p>'}</section>`;
@@ -399,7 +440,7 @@ function chart(s,base,ro,z){
     const kids=[...sk.slice(1).map(r=>`<div class="nd">${zn({proj:pr.id,kind:'slot',role:r},R(r)?.name||'Rôle',[o.slots[r]],TBD)}</div>`),
       ...o.teams.map(t=>`<div class="nd"><div class="tt">${esc(t.name)}</div>${zn({proj:pr.id,kind:'tlead',team:t.id},R(t.role)?.name||'Responsable',[t.lead],TBD)}${zn({proj:pr.id,kind:'tmember',team:t.id},'',t.members,ro?'':'<span class="emp">Glissez des membres ici</span>')}</div>`)];
     if(o.members.length||!ro)kids.push(`<div class="nd">${zn({proj:pr.id,kind:'member'},'Équipe projet',o.members,'<span class="emp">Glissez des personnes ici</span>')}</div>`);
-    return `<div class="col"><div class="head" style="--c:${esc(pr.color)}"><div class="pn">${esc(pr.name)}</div>${hk?zn({proj:pr.id,kind:'slot',role:hk},R(hk)?.name||'Rôle',[o.slots[hk]],TBD):''}</div>${kids.length?`<div class="kids">${kids.join('')}</div>`:''}</div>`;
+    return `<div class="col"><div class="head2" style="--c:${esc(pr.color)}"><div class="pn">${esc(pr.name)}</div>${hk?zn({proj:pr.id,kind:'slot',role:hk},R(hk)?.name||'Rôle',[o.slots[hk]],TBD):''}</div>${kids.length?`<div class="kids">${kids.join('')}</div>`:''}</div>`;
   }).join('');
   return `<div class="oc" style="zoom:${z/100}"><div class="root"><strong>${esc(S.service)}</strong><span>${esc(s.name)}</span></div><div class="cols">${cols}</div></div>`;
 }
@@ -407,19 +448,19 @@ function chart(s,base,ro,z){
 function vChart(s,al){
   const ref=refS(),isRef=s.id===ref.id,seen=new Set(S.projects.flatMap(pr=>inProj(s,pr.id)));
   const pool=S.people.filter(p=>!seen.has(p.id));
-  return `<div class="tools">${isRef?'<span>★ Scénario de référence</span>':`<label><input type="checkbox" id="hl"${hl?' checked':''}> Changements par rapport à « ${esc(ref.name)} »</label>`}<label>Zoom <input type="range" id="zm" min="40" max="130" step="5" value="${zO}"></label><button type="button" class="lnk" data-fs="ocw">Plein écran</button>${al.length?`<a href="#" class="alk" data-go="alerts">${al.length} alerte${al.length>1?'s':''}</a>`:''}</div>
+  return `<div class="tools">${isRef?'<span>Organisation de référence</span>':`<label><input type="checkbox" id="hl"${hl?' checked':''}> Changements par rapport à « ${esc(ref.name)} »</label>`}<label>Zoom <input type="range" id="zm" min="40" max="130" step="5" value="${zO}"></label><button type="button" class="lnk" data-fs="ocw">Plein écran</button>${al.length?`<a href="#" class="alk" data-go="alerts">${al.length} alerte${al.length>1?'s':''}</a>`:''}</div>
 <div class="ocw" id="ocw">${chart(s,!isRef&&hl?ref:null,false,zO)}</div>
 <section class="proj pool"><header><h3>Vivier, non affectés</h3><span class="cnt">${pool.length}</span></header>${zone(null,'',pool.map(p=>chip(s,p.id)).join('')||'<em>Personne</em>')}</section>
-<p class="hint">Glissez une personne d'une case à l'autre, ou touchez-la pour la modifier. Rôles et sous-équipes se créent dans l'onglet Édition. Données d'exemple au premier lancement.</p>`;
+<p class="hint">Glissez une personne d'une case à l'autre, ou touchez-la pour la modifier. Rôles et sous-équipes se créent dans l'onglet Édition.</p>`;
 }
 
 function vCmp(){
-  if(S.scenarios.length<2)return '<p class="hint">Dupliquez le scénario affiché pour pouvoir présenter deux organisations.</p>';
+  if(S.scenarios.length<2)return '<p class="hint">Créez un scénario pour pouvoir présenter deux organisations.</p>';
   const A=S.scenarios.find(x=>x.id===S.cmpA)||refS();
   const B=S.scenarios.find(x=>x.id===S.cmpB&&x.id!==A.id)||(sc().id!==A.id?sc():S.scenarios.find(x=>x.id!==A.id));
   const list=Object.entries(changes(A,B)),n=t=>list.filter(([,c])=>c.t===t).length;
   const open=s=>S.projects.reduce((k,pr)=>{const o=orgOf(s,pr.id);return k+Object.values(o.slots).filter(x=>!x||!P(x)).length+o.teams.filter(t=>!t.lead||!P(t.lead)).length},0);
-  const sel=(id,cur)=>`<select id="${id}" class="field">${S.scenarios.map(x=>`<option value="${esc(x.id)}"${x.id===cur.id?' selected':''}>${x.id===S.ref?'★ ':''}${esc(x.name)}</option>`).join('')}</select>`;
+  const sel=(id,cur)=>`<select id="${id}" class="field">${S.scenarios.map(x=>`<option value="${esc(x.id)}"${x.id===cur.id?' selected':''}>${esc(scName(x))}</option>`).join('')}</select>`;
   const K=[[n('promo'),'Nouveaux rôles','#2d7a3e'],[n('move'),'Mutations','#2f7dd1'],[n('dep'),'Départs','#e0533d'],[n('arr'),'Arrivées','#9a6a00'],[`${open(A)} → ${open(B)}`,'Postes à pourvoir'],[`${alerts(A).length} → ${alerts(B).length}`,'Alertes']];
   const order=['promo','move','arr','dep','out'];
   const cards=list.sort((a,b)=>order.indexOf(a[1].t)-order.indexOf(b[1].t)).map(([pid,c])=>{
@@ -439,8 +480,7 @@ function vAl(s,al){
 }
 
 function vData(){
-  return `<h2>Service</h2><label class="sr" for="svc">Nom du service</label><input class="field" id="svc" value="${esc(S.service)}" style="max-width:420px">
-<h2>Rôles</h2><p class="hint">Un rôle de projet se place directement sur un projet (chef de projet, architecte…). Un rôle de sous-équipe est tenu par le responsable d'une sous-équipe (team leader…).</p>
+  return `<h2>Rôles</h2><p class="hint">Un rôle de projet se place directement sur un projet (chef de projet, architecte…). Un rôle de sous-équipe est tenu par le responsable d'une sous-équipe (team leader…).</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Rôle</th><th>Type</th><th></th></tr></thead><tbody>
 ${S.roles.map(r=>`<tr data-ro="${esc(r.id)}"><td><input class="field" data-k="name" value="${esc(r.name)}" aria-label="Nom du rôle"></td><td><select class="field" data-k="scope" aria-label="Type de rôle"><option value="p"${r.scope!=='t'?' selected':''}>Rôle de projet</option><option value="t"${r.scope==='t'?' selected':''}>Responsable de sous-équipe</option></select></td><td><button type="button" class="x" data-delr aria-label="Supprimer le rôle ${esc(r.name)}">×</button></td></tr>`).join('')}
 </tbody></table></div><button type="button" class="btn sm" id="addR">+ Rôle</button>
@@ -450,29 +490,136 @@ ${S.people.map(p=>`<tr data-pp="${esc(p.id)}"><td><input class="field" data-k="n
 <h2>Projets</h2><div class="scroll"><table class="stack"><thead><tr><th>Projet</th><th>Couleur</th><th></th></tr></thead><tbody>
 ${S.projects.map(p=>`<tr data-pj="${esc(p.id)}"><td><input class="field" data-k="name" value="${esc(p.name)}" aria-label="Nom du projet"></td><td><input class="field" type="color" data-k="color" value="${esc(p.color)}" aria-label="Couleur" style="width:64px;padding:2px"></td><td><button type="button" class="x" data-delj aria-label="Supprimer ${esc(p.name)}">×</button></td></tr>`).join('')}
 </tbody></table></div><button type="button" class="btn sm" id="addJ">+ Projet</button>
-<h2>Sauvegarde</h2><p class="hint">Tout reste dans ce navigateur. Copiez l'export pour le garder ailleurs ou le recharger sur un autre poste.</p>
-<label class="sr" for="io">Données au format JSON</label><textarea id="io" class="field" placeholder="Collez ici un export pour l'importer"></textarea>
-<div class="row"><button type="button" class="btn" id="exp">Copier l'export</button><button type="button" class="btn" id="imp">Importer le texte collé</button><button type="button" class="btn ol" id="rst">Revenir aux données d'exemple</button></div><p class="hint" id="msg" aria-live="polite"></p>`;
+<h2>Exemple</h2><p class="hint">Remplace l'organisation affichée par une organisation fictive, pour découvrir l'outil.</p><button type="button" class="btn" id="ex">Charger l'exemple</button>`;
 }
 
+
+/* ───────────── Rendu ───────────── */
 function render(){
   const s=sc(),al=alerts(s);
-  $('#scSel').innerHTML=S.scenarios.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${x.id===S.ref?'★ ':''}${esc(x.name)}</option>`).join('');
-  $('#scName').value=s.name;
-  $('#del').disabled=S.scenarios.length<2;
-  $('#mkref').disabled=s.id===S.ref;
-  $('#mkref').textContent=s.id===S.ref?'★ Référence':'Prendre comme référence';
-  $('#undo').disabled=!hist.length;
+  const pn=$('#planName');if(document.activeElement!==pn)pn.value=S.service;
+  $('#scSel').innerHTML=S.scenarios.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${esc(scName(x))}</option>`).join('');
+  $('#bUndo').disabled=!hist.length;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-v="${k}" aria-selected="${k===view}">${l}${k==='alerts'&&al.length?`<b>${al.length}</b>`:''}</button>`).join('');
+  const b=$('#scBar'),on=inScenario();b.classList.toggle('on',on);
+  b.innerHTML=on?`<span><b style="font-weight:650">${esc(s.name)}</b>, scénario du ${esc(frDate(s.created))}. L'organisation de référence n'est pas modifiée.</span><span class="sp"></span>${view!=='cmp'?'<button class="btn bare" data-act="present">Présenter</button>':''}<button class="btn bare" data-act="rename">Renommer</button><button class="btn bare" data-act="adopt">Adopter</button><button class="btn bare" data-act="remove">Supprimer</button>`:'';
   $('#main').innerHTML={chart:vChart,org:vOrg,viv:vViv,cmp:vCmp,alerts:vAl,data:vData}[view](s,al);
 }
 
-function arm(btn,txt,fn){
-  if(btn.dataset.armed){delete btn.dataset.armed;fn();return}
-  const t=btn.textContent;btn.dataset.armed='1';btn.textContent=txt;
-  setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=t}},3500);
+/* ───────────── Modifications, annulation ───────────── */
+let dirty=false,ver=0;
+function snap(){hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();$('#bUndo').disabled=false}
+function commit(fn){snap();fn();norm();changed();render()}
+function changed(){dirty=true;ver++;saveDraft();autosave();status()}
+function touch(){ver++;saveDraft();autosave()}
+function doUndo(){if(!hist.length)return;const c=S.cur;S=JSON.parse(hist.pop());if(S.scenarios.some(x=>x.id===c))S.cur=c;norm();changed();render();toast('Modification annulée')}
+
+/* ───────────── Dialogues et messages ───────────── */
+let tt;
+function toast(msg,act,fn){const t=$('#toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:msg}));if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{t.classList.remove('on');fn()};t.append(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),act?7000:3200)}
+function dialog(title,bodyHtml,okLabel,onOk,danger){
+  return new Promise(res=>{
+    let ok=false;const d=document.createElement('dialog');
+    d.innerHTML=`<form><h2>${esc(title)}</h2>${bodyHtml}<div class="end"><button type="button" class="btn" data-x>Fermer sans changer</button><button class="btn main"${danger?' style="background:var(--crit);border-color:var(--crit);color:var(--surface)"':''}>${esc(okLabel)}</button></div></form>`;
+    d.addEventListener('close',()=>{d.remove();res(ok)});
+    d.querySelector('[data-x]').onclick=()=>d.close();
+    d.querySelector('form').onsubmit=e=>{e.preventDefault();if(onOk&&onOk(d)===false)return;ok=true;d.close()};
+    document.body.append(d);d.showModal();
+    const i=d.querySelector('input');if(i)i.select();
+  });
+}
+const ask=(t,m,ok,danger)=>dialog(t,`<p>${esc(m)}</p>`,ok,null,danger);
+function banner(msg,...btns){
+  const b=$('#banner');b.replaceChildren();b.classList.toggle('on',!!msg);if(!msg)return;
+  b.append(Object.assign(document.createElement('span'),{textContent:msg}));
+  for(const [l,f,m] of btns){const x=document.createElement('button');x.className='btn'+(m?' main':'');x.textContent=l;x.onclick=f;b.append(x)}
 }
 
+/* ───────────── Scénarios ───────────── */
+function switchPlan(id){if(id===S.cur||!S.scenarios.some(x=>x.id===id))return;S.cur=id;touch();render()}
+function newScenario(){
+  let k=1;while(S.scenarios.some(p=>p.name===`Scénario ${k}`))k++;
+  const from=sc().name;
+  dialog('Créer un scénario',`<label>Nom du scénario<input class="in" autocomplete="off" value="Scénario ${k}"></label><p class="small muted">Copie de l'organisation « ${esc(from)} » : affectations, rôles par projet, sous-équipes, départs et viviers. L'équipe, les projets et la liste des rôles restent communs à tous les scénarios.</p>`,'Créer le scénario',d=>{
+    const i=d.querySelector('input'),v=i.value.trim();if(!v){i.focus();return false}
+    commit(()=>{const c=JSON.parse(JSON.stringify(sc()));c.id='s'+uid();c.name=v;c.created=today();S.scenarios.push(c);S.cur=c.id});
+    toast(`${v} créé. Les modifications n'affectent pas l'organisation de référence.`);
+  });
+}
+function renameScenario(){const s=sc();dialog('Renommer le scénario',`<label>Nom du scénario<input class="in" autocomplete="off" value="${esc(s.name)}"></label>`,'Renommer',d=>{const i=d.querySelector('input'),v=i.value.trim();if(!v){i.focus();return false}commit(()=>{sc().name=v})})}
+function removeScenario(){const s=sc(),n=s.name;commit(()=>{S.scenarios=S.scenarios.filter(x=>x!==s);S.cur=S.scenarios[0].id});toast(`${n} supprimé`,'Annuler',doUndo)}
+async function adoptScenario(){
+  const s=sc(),n=s.name,old=`Ancienne référence du ${frDate(today())}`;
+  if(!await ask(`Adopter ${n} ?`,`Il devient l'organisation de référence. L'actuelle est conservée comme scénario, sous le nom « ${old} ».`,'Adopter'))return;
+  commit(()=>{const r=S.scenarios[0];r.name=old;r.created=today();S.scenarios=[s,r,...S.scenarios.filter(x=>x!==s&&x!==r)];S.cmpA=r.id;S.cmpB=s.id});
+  toast(`${n} est maintenant l'organisation de référence`,'Annuler',doUndo);
+}
+
+/* ───────────── Fichier de sauvegarde ───────────── */
+let handle=null,lastMod=0,fileName=null,savedAt=null,conflict=false,saveErr=null,saving=false,again=false,timer;
+const canFS='showSaveFilePicker' in window;
+const TYPES=[{description:"Organisation",accept:{"application/json":[".json"]}}];
+const serialize=()=>JSON.stringify({format:FMT,version:FVER,savedAt:new Date().toISOString(),...S},null,1);
+function idb(mode,fn){return new Promise((ok,ko)=>{let r;try{r=indexedDB.open('simulateur-organisation',1)}catch(e){return ko(e)}
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const q=fn(r.result.transaction('kv',mode).objectStore('kv'));q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}})}
+const remember=x=>idb('readwrite',o=>x?o.put(x,'handle'):o.delete('handle')).catch(()=>{});
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({doc:S,dirty,fileName}))}catch(e){}}
+function readDraft(){try{return JSON.parse(localStorage.getItem(DRAFT))}catch(e){return null}}
+function status(){
+  const e=$('#status');e.classList.toggle('warn',!!(saveErr||conflict));
+  e.textContent=conflict?'Enregistrement suspendu':saveErr?saveErr:
+    handle?(dirty?'Enregistrement…':`Enregistré dans ${fileName}${savedAt?' à '+savedAt:''}`):
+    dirty?'Modifications pas encore enregistrées dans un fichier':fileName?`Enregistré : ${fileName}`:'';
+}
+function autosave(){if(!handle||conflict)return;clearTimeout(timer);timer=setTimeout(()=>writeFile(),600)}
+const stamp=()=>{savedAt=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+async function writeFile(force){
+  if(!handle)return;if(saving){again=true;return}saving=true;
+  const H=handle;
+  try{
+    if(lastMod&&!force){const f=await H.getFile();if(f.lastModified!==lastMod){conflict=true;showConflict();return}}
+    const v=ver,w=await H.createWritable();await w.write(serialize());await w.close();
+    if(handle!==H)return;
+    lastMod=(await H.getFile()).lastModified;saveErr=null;stamp();if(v===ver)dirty=false;saveDraft();
+  }catch(e){saveErr=e.name==='NotFoundError'?'Fichier introuvable. Cliquer sur Enregistrer pour en choisir un autre.':"Échec de l'enregistrement. Cliquer sur Enregistrer pour réessayer.";if(e.name==='NotFoundError'){handle=null;lastMod=0;dirty=true}}
+  finally{saving=false;status();if(again){again=false;autosave()}}
+}
+function showConflict(){banner(`${fileName} a été modifié en dehors de cette page.`,
+  ['Recharger le fichier',async()=>{try{await loadHandle(handle)}catch(e){toast('Impossible de relire le fichier')}}],
+  ['Garder ma version et écraser',()=>{conflict=false;banner();writeFile(true)}]);status()}
+async function save(){
+  if(handle){
+    try{if(await handle.requestPermission({mode:'readwrite'})!=='granted')return}catch(e){}
+    if(conflict)return showConflict();
+    await writeFile();if(!saveErr&&!conflict)toast(`Enregistré dans ${fileName}`);return}
+  const name=(fileName||String(S.service).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'organisation').replace(/(\.json)?$/,'.json');
+  if(canFS){
+    try{const H=await showSaveFilePicker({suggestedName:name,types:TYPES});handle=H;fileName=H.name;lastMod=0;saveErr=null;conflict=false;remember(H);await writeFile(true);if(!saveErr)toast(`Enregistré dans ${fileName}. Les prochaines modifications s'y enregistrent automatiquement.`);return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  download(name,new Blob([serialize()],{type:'application/json'}));
+  fileName=name;dirty=false;saveErr=null;saveDraft();status();toast(`${name} téléchargé`);
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function adopt(d,o={}){S=d;norm();handle=o.handle||null;fileName=o.name||null;lastMod=o.mod||0;dirty=!!o.dirty;conflict=false;saveErr=null;savedAt=null;hist=[];banner();saveDraft();render();status()}
+function parseDoc(t){let d;try{d=JSON.parse(t)}catch(e){throw new Error('format')}return normalize(d)}
+async function loadHandle(H){const f=await H.getFile();adopt(parseDoc(await f.text()),{handle:H,name:H.name,mod:f.lastModified});remember(H)}
+async function okToLeave(){return !dirty||(handle&&!saveErr&&!conflict)||await ask('Abandonner les modifications ?',"Les dernières modifications ne sont pas enregistrées dans un fichier. Elles seront perdues.",'Abandonner',true)}
+const badFile=e=>toast(e&&e.message==='version'?"Ce fichier vient d'une version plus récente de l'outil":"Ce fichier n'est pas une organisation lisible");
+async function openFile(){
+  if(!await okToLeave())return;
+  if(canFS){try{const[H]=await showOpenFilePicker({types:TYPES});try{await H.requestPermission({mode:'readwrite'})}catch(e){}
+      try{await loadHandle(H);toast(`${H.name} ouvert`)}catch(e){badFile(e)}return}
+    catch(e){if(e.name==='AbortError')return}}
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';
+  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{adopt(parseDoc(await f.text()),{name:f.name});remember(null);toast(`${f.name} ouvert`)}catch(e){badFile(e)}};
+  document.body.append(i);i.click();
+}
+async function newPlan(){if(!await okToLeave())return;clearTimeout(timer);if(handle&&dirty)await writeFile();remember(null);adopt(freshDoc());view='org';render()}
+async function loadSample(){if(!await okToLeave())return;clearTimeout(timer);if(handle&&dirty)await writeFile();remember(null);adopt(sample(),{dirty:true});view='chart';render()}
+
+/* ───────────── Fiche d'une personne ───────────── */
 function openP(pid){
   const p=P(pid),s=sc(),w=where(s,pid),dlg=$('#dlg');if(!p)return;
   const tgs=[];
@@ -482,15 +629,15 @@ function openP(pid){
     tgs.push({proj:pr.id,kind:'member'});}
   const inPools=[];for(const k in s.pools)if(s.pools[k].some(x=>x.pid===pid)){const [t,a,b]=k.split('|');inPools.push(t==='r'?`${J(a)?.name} · ${R(b)?.name}`:t==='t'?label(s,{proj:a,kind:'tlead',team:b}):`Ancien poste de ${P(a)?.name||'?'}`)}
   dlg.innerHTML=`<form id="pf"><h2>${esc(p.name)}</h2>
-<label>Nom<input class="field" name="name" value="${esc(p.name)}"></label>
-<div class="two"><label>Statut<select class="field" name="kind"><option value="int"${p.kind!=='st'?' selected':''}>Interne</option><option value="st"${p.kind==='st'?' selected':''}>Sous-traitant</option></select></label><label>Fin de contrat<input class="field" type="date" name="end" value="${esc(p.end)}"></label></div>
-<label>Compétences<input class="field" name="skills" value="${esc(p.skills)}"></label>
-<label>Notes<textarea class="field" name="notes">${esc(p.notes)}</textarea></label>
+<label>Nom<input class="in" name="name" value="${esc(p.name)}"></label>
+<div class="two"><label>Statut<select name="kind"><option value="int"${p.kind!=='st'?' selected':''}>Interne</option><option value="st"${p.kind==='st'?' selected':''}>Sous-traitant</option></select></label><label>Fin de contrat<input class="in" type="date" name="end" value="${esc(p.end)}"></label></div>
+<label>Compétences<input class="in" name="skills" value="${esc(p.skills)}"></label>
+<label>Notes<textarea class="in" name="notes" rows="3">${esc(p.notes)}</textarea></label>
 <h3>Dans « ${esc(s.name)} »</h3>
-<label>Poste<select class="field" name="post"><option value="">Vivier, non affecté</option>${tgs.map(t=>`<option value="${esc(key(t))}"${key(t)===key(w)?' selected':''}>${esc(label(s,t))}</option>`).join('')}</select></label>
-<label>Départ prévu<input class="field" type="date" name="dep" value="${esc(s.departures[pid]||'')}"></label>
-${inPools.length?`<div><strong style="font-size:14px">Candidat dans les viviers</strong><ul>${inPools.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-<div class="row"><button class="btn sm" type="submit">Enregistrer</button><button type="button" class="btn ol" data-close>Fermer</button></div></form>`;
+<label>Poste<select name="post"><option value="">Vivier, non affecté</option>${tgs.map(t=>`<option value="${esc(key(t))}"${key(t)===key(w)?' selected':''}>${esc(label(s,t))}</option>`).join('')}</select></label>
+<label>Départ prévu<input class="in" type="date" name="dep" value="${esc(s.departures[pid]||'')}"></label>
+${inPools.length?`<div><h4>Candidat dans les viviers</h4><ul>${inPools.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+<div class="end"><button type="button" class="btn" data-close>Fermer sans changer</button><button class="btn main" type="submit">Enregistrer</button></div></form>`;
   dlg.querySelector('[data-close]').onclick=()=>dlg.close();
   dlg.querySelector('#pf').onsubmit=e=>{
     e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
@@ -503,7 +650,6 @@ ${inPools.length?`<div><strong style="font-size:14px">Candidat dans les viviers<
   };
   try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
 }
-
 function tgOfPool(s,k){
   const [t,a,b]=k.split('|');
   if(t==='r')return{proj:a,kind:'slot',role:b};
@@ -511,6 +657,7 @@ function tgOfPool(s,k){
   return vacancies(s).find(v=>v.pid===a)?.post||null;
 }
 
+/* ───────────── Événements ───────────── */
 const main=$('#main');
 main.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.chip');if(c){e.dataTransfer.setData('text/plain',c.dataset.pid);e.dataTransfer.effectAllowed='move'}});
 main.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.zone');if(z){e.preventDefault();z.classList.add('over')}});
@@ -521,7 +668,7 @@ main.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
   if(t.classList.contains('chip'))return openP(d.pid);
   if(d.go){e.preventDefault();view=d.go;return render()}
-  if(d.fs){const el=document.getElementById(d.fs);try{const r=el&&el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(err){}return}
+  if(d.fs){const el=document.getElementById(d.fs);try{const r=el&&el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>toast("Le plein écran n'est pas disponible ici"))}catch(err){}return}
   if(d.rmslot){const [pj,r]=d.rmslot.split('|');return commit(()=>{const o=orgOf(sc(),pj);if(o.slots[r])o.members.push(o.slots[r]);delete o.slots[r]})}
   if(d.addteam){const pj=d.addteam;return commit(()=>{const o=orgOf(sc(),pj);o.teams.push({id:'t'+uid(),name:'Sous-équipe '+(o.teams.length+1),role:S.roles.find(r=>r.scope==='t')?.id||'',lead:null,members:[]})})}
   if(d.rmteam){const [pj,tid]=d.rmteam.split('|');return commit(()=>{const o=orgOf(sc(),pj),tm=o.teams.find(x=>x.id===tid);if(tm)o.members.push(...[tm.lead,...tm.members].filter(Boolean));o.teams=o.teams.filter(x=>x.id!==tid)})}
@@ -529,22 +676,19 @@ main.addEventListener('click',e=>{
   const row=t.closest('.succ');
   if(row&&t.hasAttribute('data-rm'))return commit(()=>sc().pools[row.dataset.pk].splice(+row.dataset.i,1));
   if(row&&t.hasAttribute('data-sim'))return commit(()=>{const s=sc(),x=s.pools[row.dataset.pk][+row.dataset.i],tg=tgOfPool(s,row.dataset.pk);if(x&&x.pid&&tg)move(s,x.pid,tg)});
-  if(t.hasAttribute('data-delp')){const id=t.closest('tr').dataset.pp;return commit(()=>{S.people=S.people.filter(p=>p.id!==id);for(const s of S.scenarios){unplace(s,id);for(const k in s.pools)s.pools[k]=s.pools[k].filter(x=>x.pid!==id);delete s.pools['v|'+id];delete s.departures[id]}})}
-  if(t.hasAttribute('data-delj')){const id=t.closest('tr').dataset.pj;return commit(()=>{S.projects=S.projects.filter(p=>p.id!==id);for(const s of S.scenarios){delete s.org[id];for(const k in s.pools)if(k.split('|')[1]===id)delete s.pools[k]}})}
-  if(t.hasAttribute('data-delr')){const id=t.closest('tr').dataset.ro;return commit(()=>{S.roles=S.roles.filter(r=>r.id!==id);for(const s of S.scenarios){for(const k in s.org){const o=orgOf(s,k);if(id in o.slots){if(o.slots[id])o.members.push(o.slots[id]);delete o.slots[id]}for(const tm of o.teams)if(tm.role===id)tm.role=''}for(const k in s.pools){const q=k.split('|');if(q[0]==='r'&&q[2]===id)delete s.pools[k]}}})}
+  if(t.hasAttribute('data-delp')){const id=t.closest('tr').dataset.pp,n=P(id)?.name;commit(()=>{S.people=S.people.filter(p=>p.id!==id);for(const s of S.scenarios){unplace(s,id);for(const k in s.pools)s.pools[k]=s.pools[k].filter(x=>x.pid!==id);delete s.pools['v|'+id];delete s.departures[id]}});return toast(`${n} supprimé`,'Annuler',doUndo)}
+  if(t.hasAttribute('data-delj')){const id=t.closest('tr').dataset.pj,n=J(id)?.name;commit(()=>{S.projects=S.projects.filter(p=>p.id!==id);for(const s of S.scenarios){delete s.org[id];for(const k in s.pools)if(k.split('|')[1]===id)delete s.pools[k]}});return toast(`${n} supprimé`,'Annuler',doUndo)}
+  if(t.hasAttribute('data-delr')){const id=t.closest('tr').dataset.ro,n=R(id)?.name;commit(()=>{S.roles=S.roles.filter(r=>r.id!==id);for(const s of S.scenarios){for(const k in s.org){const o=orgOf(s,k);if(id in o.slots){if(o.slots[id])o.members.push(o.slots[id]);delete o.slots[id]}for(const tm of o.teams)if(tm.role===id)tm.role=''}for(const k in s.pools){const q=k.split('|');if(q[0]==='r'&&q[2]===id)delete s.pools[k]}}});return toast(`${n} supprimé`,'Annuler',doUndo)}
   if(t.id==='addR')return commit(()=>S.roles.push({id:'r'+uid(),name:'Nouveau rôle',scope:'p'}));
   if(t.id==='addP')return commit(()=>S.people.push({id:'p'+uid(),name:'Nouvelle personne',kind:'int',end:'',skills:'',notes:''}));
-  if(t.id==='addJ')return commit(()=>S.projects.push({id:'j'+uid(),name:'Nouveau projet',color:'#0f766e'}));
-  if(t.id==='exp'){const j=JSON.stringify(S,null,1);$('#io').value=j;const m=$('#msg');try{navigator.clipboard.writeText(j).then(()=>m.textContent='Export copié dans le presse-papiers.',()=>m.textContent='Copie refusée : sélectionnez le texte ci-dessus et copiez-le.')}catch(err){m.textContent='Sélectionnez le texte ci-dessus et copiez-le.'}return}
-  if(t.id==='imp'){let o;try{o=JSON.parse($('#io').value)}catch(err){}if(!valid(o)){$('#msg').textContent='Ce texte n\'est pas un export valide.';return}if(!Array.isArray(o.roles))o=migrate(o);return commit(()=>{S=o})}
-  if(t.id==='rst')return arm(t,'Confirmer : tout remplacer',()=>commit(()=>{S=sample()}));
+  if(t.id==='addJ')return commit(()=>S.projects.push({id:'j'+uid(),name:'Nouveau projet',color:'#257de0'}));
+  if(t.id==='ex')return loadSample();
 });
 
 main.addEventListener('change',e=>{
   const f=e.target,k=f.dataset.k,d=f.dataset;
-  if(f.id==='cmpA'||f.id==='cmpB'){S[f.id]=f.value;save();return render()}
+  if(f.id==='cmpA'||f.id==='cmpB'){S[f.id]=f.value;touch();return render()}
   if(f.id==='hl'){hl=f.checked;return render()}
-  if(f.id==='svc'){const v=f.value.trim();if(v)commit(()=>{S.service=v});return}
   if(d.addslot){const pj=d.addslot,r=f.value;if(r)commit(()=>{orgOf(sc(),pj).slots[r]=null});return}
   if(d.tname||d.trole){const [pj,tid]=(d.tname||d.trole).split('|');return commit(()=>{const tm=orgOf(sc(),pj).teams.find(x=>x.id===tid);if(!tm)return;if(d.tname)tm.name=f.value.trim()||tm.name;else tm.role=f.value})}
   const row=f.closest('.succ');if(row&&k)return commit(()=>{sc().pools[row.dataset.pk][+row.dataset.i][k]=f.value});
@@ -554,21 +698,51 @@ main.addEventListener('change',e=>{
   if(tr.dataset.pj)return commit(()=>upd(S.projects,tr.dataset.pj));
   if(tr.dataset.ro)return commit(()=>upd(S.roles,tr.dataset.ro));
 });
-
 main.addEventListener('input',e=>{const f=e.target;if(f.id==='zm'||f.id==='zm2'){const v=+f.value;if(f.id==='zm')zO=v;else zC=v;main.querySelectorAll(f.id==='zm'?'#ocw .oc':'#pres .oc').forEach(x=>x.style.zoom=v/100)}});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render()}});
-$('#scSel').addEventListener('change',e=>{S.cur=e.target.value;save();render()});
-$('#scName').addEventListener('change',e=>{const v=e.target.value.trim();if(v)commit(()=>{sc().name=v});else render()});
-$('#dup').addEventListener('click',()=>commit(()=>{const c=JSON.parse(JSON.stringify(sc()));c.id='s'+uid();c.name=sc().name+' (copie)';S.cmp=S.cur;S.scenarios.push(c);S.cur=c.id}));
-$('#mkref').addEventListener('click',()=>commit(()=>{S.ref=S.cur}));
-$('#del').addEventListener('click',e=>{if(S.scenarios.length<2)return;arm(e.currentTarget,'Confirmer la suppression',()=>commit(()=>{S.scenarios=S.scenarios.filter(x=>x.id!==S.cur);S.cur=S.scenarios[0].id}))});
-$('#undo').addEventListener('click',undo);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){e.preventDefault();undo()}});
 
-const h=window.claude?.hot;
-h?.snapshot?.(()=>({S,view,hl,zO,zC}));
-const start=d=>{if(d&&valid(d.S)&&Array.isArray(d.S.roles))S=d.S;if(d&&d.view&&TABS.some(t=>t[0]===d.view))view=d.view;if(d&&typeof d.hl==='boolean')hl=d.hl;if(d&&d.zO)zO=d.zO;if(d&&d.zC)zC=d.zC;norm();render()};
-if(h?.ready)h.ready(start);else start(h?.data??{});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render()}});
+$('#scSel').addEventListener('change',e=>switchPlan(e.target.value));
+$('#scNew').addEventListener('click',newScenario);
+$('#scBar').addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+  if(a==='present'){S.cmpA=refS().id;S.cmpB=sc().id;view='cmp';touch();return render()}
+  if(a==='rename')return renameScenario();if(a==='adopt')return adoptScenario();if(a==='remove')return removeScenario()});
+const pn=$('#planName');
+pn.addEventListener('change',()=>{const v=pn.value.trim();if(v&&v!==S.service)commit(()=>{S.service=v});else pn.value=S.service});
+pn.addEventListener('keydown',e=>{if(e.key==='Enter')pn.blur()});
+$('#bUndo').addEventListener('click',doUndo);
+$('#bNew').addEventListener('click',newPlan);
+$('#bOpen').addEventListener('click',openFile);
+$('#bSave').addEventListener('click',save);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='s'){e.preventDefault();document.activeElement?.blur?.();save();return}
+  if(k==='z'&&!e.shiftKey){if(document.querySelector('dialog[open]'))return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;e.preventDefault();doUndo()}
+});
+addEventListener('beforeunload',e=>{document.activeElement?.blur?.();if(dirty&&!handle)e.preventDefault()});
+
+/* ───────────── Démarrage ───────────── */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,view,hl,zO,zC}));
+async function boot(hd){
+  if(hd&&hd.view&&TABS.some(t=>t[0]===hd.view))view=hd.view;if(hd&&typeof hd.hl==='boolean')hl=hd.hl;if(hd&&hd.zO)zO=hd.zO;if(hd&&hd.zC)zC=hd.zC;
+  const dr=readDraft();let dd=null;try{if(dr)dd=normalize(dr.doc)}catch(e){}
+  if(!dd){let o=null;for(const k of ['orgsim.v2','orgsim.v1'])try{o=o||JSON.parse(localStorage.getItem(k))}catch(e){}try{if(o)dd=normalize(o)}catch(e){}}
+  if(hd&&hd.S)try{dd=normalize(hd.S)}catch(e){}
+  let H=null;if(canFS)try{H=await idb('readonly',o=>o.get('handle'))}catch(e){}
+  S=dd||sample();norm();if(dr&&dd){fileName=dr.fileName;dirty=!!dr.dirty}
+  render();status();
+  if(!H)return;
+  const recover=dd&&dirty&&dr&&dr.fileName===H.name?dd:null;
+  const go=async()=>{try{await loadHandle(H);if(recover)banner('Des modifications faites juste avant la fermeture ne sont pas dans le fichier.',['Les reprendre',()=>{snap();S=recover;norm();banner();changed();render()}],['Les ignorer',()=>banner()]);}
+    catch(e){banner(`${H.name} est introuvable ou illisible.`,['Ouvrir un autre fichier',()=>{banner();openFile()}],['Continuer sans fichier',()=>{remember(null);banner()}])}};
+  let perm='prompt';try{perm=await H.queryPermission({mode:'readwrite'})}catch(e){}
+  if(perm==='granted')return go();
+  fileName=H.name;dirty=false;$('#status').textContent='';
+  banner(`Dernière organisation utilisée : ${H.name}. Le navigateur demande une autorisation pour y accéder.`,
+    ['Reprendre ce fichier',async()=>{if(!await okToLeave())return;try{if(await H.requestPermission({mode:'readwrite'})==='granted')go()}catch(e){go()}},true],
+    ['Travailler sans ce fichier',()=>{remember(null);banner();fileName=null;dirty=true;status()}]);
+}
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
 }
 </script>
 </body></html>
