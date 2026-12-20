@@ -175,7 +175,7 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .oc .pc{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:4px 6px;border-radius:6px;border:0;background:transparent;text-align:left;font-size:14px;color:inherit;cursor:grab}
 .oc span.pc{cursor:default}
 .oc button.pc:hover{background:color-mix(in srgb,var(--c) 12%,var(--surface))}
-.head2 .pc{background:#ffffff26}.head2 button.pc:hover{background:#ffffff40}
+.head2 .pc{background:#ffffff26;font-weight:600;font-size:15px}.head2 button.pc:hover{background:#ffffff40}
 .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .head2 .av{background:#fff;color:#1a2430;border:0}
 .pc .nm{flex:1;line-height:1.25}.pc .nm .bd{display:inline-block;margin-top:3px}
@@ -183,6 +183,17 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .b-promo{background:#1f7a35}.b-move{background:#257de0}.b-dep{background:#c4352b}.b-arr{background:#9a6a00}.b-out{background:#6b7480}
 .tbd{display:block;padding:7px 8px;border:1px dashed var(--crit);border-radius:6px;color:var(--crit);font-size:13px;font-weight:600}
 .head2 .tbd{border-color:#fff;color:#fff}
+.dt{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.nd.tm{padding:0;overflow:hidden}
+.oc .tlh{background:var(--c);color:#fff;border-radius:0;padding:8px 10px 6px}
+.oc .tlh .rl{color:#ffffffd9;margin-left:0}
+.oc .tlh .pc{padding:2px 0;min-height:30px;font-size:15px;font-weight:600}
+.oc .tlh button.pc:hover{background:#ffffff26}
+.oc .tlh .tbd{border-color:#fff;color:#fff}
+.oc .tlh.over{border-color:#fff}
+.oc .tml{padding:4px 6px 6px}
+.oc .tml .pc,.oc .pc:has(.dt){min-height:30px}
+
 .emp{display:block;padding:6px;color:var(--muted);font-size:12px;font-style:italic}
 .pres{display:grid;gap:16px}
 .ptop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--muted)}
@@ -431,19 +442,19 @@ function changes(a,b){
 
 function chart(s,base,ro,z){
   const ch=base?changes(base,s):{};
-  const pc=pid=>{
+  const pc=(pid,dot)=>{
     const p=P(pid);if(!p)return'';const d=s.departures[pid],c=ch[pid];
     const b=d?`<span class="bd b-dep">Départ ${esc(fmt(d))}</span>`:c?`<span class="bd b-${c.t}">${BD[c.t]}</span>`:'';
-    const inner=`<span class="av">${esc(ini(p.name))}</span><span class="nm">${esc(p.name)}${p.kind==='st'?' <span class="tag">ST</span>':''}${b?'<br>'+b:''}</span>`;
+    const inner=`${dot?'<span class="dt"></span>':''}<span class="nm">${esc(p.name)}${p.kind==='st'?' <span class="tag">ST</span>':''}${b?'<br>'+b:''}</span>`;
     return ro?`<span class="pc">${inner}</span>`:`<button type="button" class="chip pc" draggable="true" data-pid="${esc(pid)}">${inner}</button>`;
   };
   const TBD='<span class="tbd">À pourvoir</span>';
-  const zn=(tg,lab,pids,empty)=>`<div class="${ro?'oz':'zone'}"${ro?'':` data-t="${esc(key(tg))}"`}>${lab?`<div class="rl">${esc(lab)}</div>`:''}${pids.filter(x=>x&&P(x)).map(pc).join('')||empty}</div>`;
+  const zn=(tg,lab,pids,empty,dot,cls)=>`<div class="${ro?'oz':'zone'}${cls?' '+cls:''}"${ro?'':` data-t="${esc(key(tg))}"`}>${lab?`<div class="rl">${esc(lab)}</div>`:''}${pids.filter(x=>x&&P(x)).map(x=>pc(x,dot)).join('')||empty}</div>`;
   const cols=S.projects.map(pr=>{
     const o=orgOf(s,pr.id),sk=Object.keys(o.slots),hk=sk[0];
     const kids=[...sk.slice(1).map(r=>`<div class="nd">${zn({proj:pr.id,kind:'slot',role:r},R(r)?.name||'Rôle',[o.slots[r]],TBD)}</div>`),
-      ...o.teams.map(t=>`<div class="nd"><div class="tt">${esc(t.name)}</div>${zn({proj:pr.id,kind:'tlead',team:t.id},R(t.role)?.name||'Responsable',[t.lead],TBD)}${zn({proj:pr.id,kind:'tmember',team:t.id},'',t.members,ro?'':'<span class="emp">Glissez des membres ici</span>')}</div>`)];
-    if(o.members.length||!ro)kids.push(`<div class="nd">${zn({proj:pr.id,kind:'member'},'Équipe projet',o.members,'<span class="emp">Glissez des personnes ici</span>')}</div>`);
+      ...o.teams.map(t=>`<div class="nd tm">${zn({proj:pr.id,kind:'tlead',team:t.id},`${t.name} · ${R(t.role)?.name||'Responsable'}`,[t.lead],TBD,false,'tlh')}${zn({proj:pr.id,kind:'tmember',team:t.id},'',t.members,ro?'':'<span class="emp">Glissez des membres ici</span>',true,'tml')}</div>`)];
+    if(o.members.length||!ro)kids.push(`<div class="nd">${zn({proj:pr.id,kind:'member'},'Équipe projet',o.members,'<span class="emp">Glissez des personnes ici</span>',true)}</div>`);
     return `<div class="col" style="--c:${esc(pr.color)}"><div class="head2"><div class="pn">${esc(pr.name)}</div>${hk?zn({proj:pr.id,kind:'slot',role:hk},R(hk)?.name||'Rôle',[o.slots[hk]],TBD):''}</div>${kids.length?`<div class="kids">${kids.join('')}</div>`:''}</div>`;
   }).join('');
   return `<div class="oc" style="zoom:${z/100}"><div class="root"><strong>${esc(S.service)}</strong><span>${esc(s.name)}</span></div><div class="cols">${cols}</div></div>`;
@@ -469,7 +480,7 @@ function vCmp(){
   const order=['promo','move','arr','dep','out'];
   const cards=list.sort((a,b)=>order.indexOf(a[1].t)-order.indexOf(b[1].t)).map(([pid,c])=>{
     const p=P(pid),to=c.t==='dep'?`${c.y?label(B,c.y)+' · ':''}part en ${fmt(B.departures[pid])}`:label(B,c.y);
-    return `<div class="mv"><span class="av">${esc(ini(p.name))}</span><div><strong>${esc(p.name)}</strong> <span class="bd b-${c.t}">${BD[c.t]}</span><div class="ft"><span>${esc(label(A,c.x))}</span><span aria-hidden="true">→</span><strong>${esc(to)}</strong></div></div></div>`;
+    return `<div class="mv"><div><strong>${esc(p.name)}</strong> <span class="bd b-${c.t}">${BD[c.t]}</span><div class="ft"><span>${esc(label(A,c.x))}</span><span aria-hidden="true">→</span><strong>${esc(to)}</strong></div></div></div>`;
   }).join('');
   return `<div class="pres" id="pres">
 <div class="ptop"><label>Avant ${sel('cmpA',A)}</label><label>Après ${sel('cmpB',B)}</label><label>Zoom <input type="range" id="zm2" min="30" max="110" step="5" value="${zC}"></label><button type="button" class="lnk" data-fs="pres">Plein écran</button></div>
